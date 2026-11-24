@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YEH CHING-HSIEN // 葉晴羨 — 視覺傳達 × 專案企劃 × 敘事創作</title>
+    <meta name="description" content="葉晴羨（Ching-Hsien Yeh）個人介紹與作品集網站。視覺傳達設計、專案企劃、獨立市集品牌與影像敘事創作。">
+
+    <!-- Google Fonts: Noto Serif TC (大標題), Noto Sans TC (內文), Space Mono (檔案編號與座標) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind 設計系統設定 (Design Tokens) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F4F1EA',        // 溫潤紙張米白
+                        paperAlt: '#EBE6DC',     // 次要檔案底色
+                        ink: '#181818',          // 深炭黑主色
+                        risoOrange: '#FF4F17',   // 高飽和亮深橘 (主強調色)
+                        risoBlue: '#1D429B',     // 孔版鈷藍 (輔助色)
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 孔版印刷質感、硬陰影與微互動樣式 -->
+    <style>
+        :root {
+            --paper: #F4F1EA;
+            --ink: #181818;
+            --riso-orange: #FF4F17;
+            --riso-blue: #1D429B;
+        }
+
+        body {
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 微細紙張顆粒紋理 (純 SVG Data URI 噪點疊加，不依賴外部圖片) */
+        .paper-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* 孔版印刷網點背景 */
+        .riso-halftone {
+            background-image: radial-gradient(#181818 0.9px, transparent 0.9px);
+            background-size: 12px 12px;
+        }
+
+        /* 1.5px 俐落黑線框與孔版錯位實心陰影 */
+        .riso-box {
+            border: 1.5px solid #181818;
+            box-shadow: 4px 4px 0 #181818;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .riso-box-hover:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #181818;
+        }
+
+        .riso-box-hover:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #181818;
+        }
+
+        .riso-box-orange {
+            border: 1.5px solid #181818;
+            box-shadow: 4px 4px 0 #FF4F17;
+        }
+
+        .riso-box-blue {
+            border: 1.5px solid #181818;
+            box-shadow: 4px 4px 0 #1D429B;
+        }
+
+        .riso-border {
+            border: 1.5px solid #181818;
+        }
+
+        /* 創作者識別證 (Press Pass) 微互動 */
+        .press-pass:hover .pass-orbit {
+            transform: rotate(18deg) scale(1.04);
+        }
+        .press-pass:hover .pass-stamp {
+            transform: rotate(-14deg) scale(1.06);
+        }
+        .pass-orbit, .pass-stamp {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: center;
+        }
+
+        /* 彈窗過渡動畫 */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: translateY(14px) scale(0.98);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.open .modal-panel {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Toast 通知動畫 */
+        .toast-bar {
+            transform: translateY(120%);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+        .toast-bar.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="selection:bg-risoOrange selection:text-paper">
+
+    <!-- 紙張顆粒紋理疊層 -->
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. 頂部導覽列 (Top Navigation Bar)                                     -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b-[1.5px] border-ink">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+            
+            <!-- 品牌字標 -->
+            <a href="#" class="group flex items-center gap-3 focus:outline-none">
+                <span class="w-9 h-9 bg-risoOrange border-[1.5px] border-ink rounded-md flex items-center justify-center font-mono font-bold text-paper text-sm shadow-[2px_2px_0_#181818] group-hover:bg-risoBlue transition-colors">
+                    YH
+                </span>
+                <div class="flex flex-col">
+                    <span class="font-mono font-bold text-xs sm:text-sm tracking-tight text-ink leading-tight">
+                        YEH CHING-HSIEN <span class="text-risoOrange">//</span> <span class="font-serif font-bold">葉晴羨</span>
+                    </span>
+                    <span class="font-mono text-[10px] tracking-widest text-ink/60 uppercase hidden sm:block">
+                        ARCHIVE NO. 2026-TPE
+                    </span>
+                </div>
+            </a>
+
+            <!-- 桌機版導覽連結 -->
+            <nav aria-label="主導覽列" class="hidden md:flex items-center gap-7">
+                <a href="#about" class="text-sm font-medium text-ink hover:text-risoOrange transition-colors py-2">關於</a>
+                <a href="#works" class="text-sm font-medium text-ink hover:text-risoOrange transition-colors py-2">精選企劃</a>
+                <a href="#experience" class="text-sm font-medium text-ink hover:text-risoOrange transition-colors py-2">經歷</a>
+                <a href="#contact" class="text-sm font-medium text-ink hover:text-risoOrange transition-colors py-2">聯絡</a>
+            </nav>
+
+            <!-- 右側狀態標籤與手機選單按鈕 -->
+            <div class="flex items-center gap-3">
+                <!-- 狀態標籤 -->
+                <div class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 bg-paperAlt border-[1.5px] border-ink rounded-full font-mono text-[11px] font-bold tracking-wider text-ink">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-risoOrange opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-risoOrange"></span>
+                    </span>
+                    TAIPEI, TW // OPEN FOR COLLAB
+                </div>
+
+                <!-- 手機版漢堡按鈕 -->
+                <button id="mobile-menu-btn" type="button" aria-label="開啟導覽選單" aria-expanded="false" class="md:hidden w-11 h-11 rounded-lg bg-paper border-[1.5px] border-ink shadow-[2px_2px_0_#181818] flex items-center justify-center text-ink active:translate-x-0.5 active:translate-y-0.5">
+                    <svg id="icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+                    </svg>
+                    <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版展開抽屜 -->
+        <div id="mobile-drawer" class="hidden md:hidden border-t-[1.5px] border-ink bg-paper px-5 py-5 space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 mb-2 bg-paperAlt border-[1.5px] border-ink rounded-full font-mono text-[11px] font-bold">
+                <span class="w-2 h-2 rounded-full bg-risoOrange"></span>
+                TAIPEI, TW // OPEN FOR COLLAB
+            </div>
+            <a href="#about" class="mobile-link block px-4 py-3 rounded-lg font-medium border-[1.5px] border-transparent hover:border-ink hover:bg-paperAlt transition-colors">01 / 關於與核心能力</a>
+            <a href="#works" class="mobile-link block px-4 py-3 rounded-lg font-medium border-[1.5px] border-transparent hover:border-ink hover:bg-paperAlt transition-colors">02 / 精選作品與企劃</a>
+            <a href="#experience" class="mobile-link block px-4 py-3 rounded-lg font-medium border-[1.5px] border-transparent hover:border-ink hover:bg-paperAlt transition-colors">03 / 經歷與足跡</a>
+            <a href="#contact" class="mobile-link block px-4 py-3 rounded-lg font-medium bg-risoOrange text-paper border-[1.5px] border-ink shadow-[3px_3px_0_#181818]">04 / 聯絡合作</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- ===================================================================== -->
+        <!-- 2. Hero 主視覺區 (Editorial Zine + Creator Press Pass)                 -->
+        <!-- ===================================================================== -->
+        <section class="relative border-b-[1.5px] border-ink pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                    
+                    <!-- 左欄：大標題、定位、簡介與 CTA -->
+                    <div class="lg:col-span-7 space-y-7">
+                        <!-- 檔案分類標記 -->
+                        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+                            <span class="px-2.5 py-1 bg-ink text-paper rounded-sm font-bold tracking-wider">CREATOR DOSSIER</span>
+                            <span class="px-2.5 py-1 bg-paper border-[1.5px] border-ink rounded-sm text-risoBlue font-bold">NCCU AD // DESIGN</span>
+                            <span class="text-ink/70">25.0330° N, 121.5654° E</span>
+                        </div>
+
+                        <!-- 主標題 -->
+                        <div class="space-y-3">
+                            <h1 class="font-serif font-black text-5xl sm:text-6xl lg:text-[68px] text-ink leading-[1.1] tracking-tight">
+                                葉晴羨
+                                <span class="block font-mono font-bold text-lg sm:text-xl text-risoOrange tracking-[0.12em] mt-2">
+                                    CHING-HSIEN YEH
+                                </span>
+                            </h1>
+                            <p class="font-serif font-bold text-xl sm:text-2xl text-ink pt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span>視覺傳達</span>
+                                <span class="text-risoOrange font-mono">×</span>
+                                <span>專案企劃</span>
+                                <span class="text-risoBlue font-mono">×</span>
+                                <span>敘事創作</span>
+                            </p>
+                        </div>
+
+                        <!-- 自我介紹 -->
+                        <p class="text-base sm:text-lg text-ink/85 leading-relaxed max-w-xl border-l-[3px] border-risoOrange pl-4 py-0.5">
+                            就讀於國立政治大學廣告學系傳播設計組，擅長將社會觀察、敘事企劃與視覺實驗結合，在概念發想、跨團隊統籌與視覺美學之間找到平衡。
+                        </p>
+
+                        <!-- 行動呼籲 CTA 按鈕 -->
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <a href="#works" class="riso-box riso-box-hover inline-flex items-center justify-center gap-2.5 bg-risoOrange text-paper font-bold px-7 py-3.5 rounded-lg min-h-[48px] text-sm sm:text-base">
+                                <span>瀏覽精選企劃</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </a>
+                            <a href="#contact" class="riso-box riso-box-hover inline-flex items-center justify-center gap-2.5 bg-paper text-ink font-bold px-7 py-3.5 rounded-lg min-h-[48px] text-sm sm:text-base hover:bg-risoBlue hover:text-paper">
+                                <span>聯絡合作</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 右欄：孔版印刷海報 / 創作者識別證 (Creator Press Pass) -->
+                    <div class="lg:col-span-5">
+                        <div class="press-pass riso-box bg-paper rounded-xl overflow-hidden relative select-none">
+                            <!-- 頂部識別證吊孔與條碼裝飾 -->
+                            <div class="bg-ink text-paper px-5 py-3 flex items-center justify-between font-mono text-[11px] tracking-widest">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-risoOrange inline-block"></span>
+                                    CREATOR PRESS PASS
+                                </span>
+                                <span>NO. 043-2026</span>
+                            </div>
+
+                            <!-- 識別證主體 -->
+                            <div class="p-6 relative">
+                                <!-- 孔版網點底紋 -->
+                                <div class="riso-halftone absolute inset-0 opacity-[0.07] pointer-events-none"></div>
+
+                                <!-- 上方視覺區：地球轉呀轉 Risograph 幾何構圖 -->
+                                <div class="relative z-10 bg-paperAlt border-[1.5px] border-ink rounded-lg p-5 mb-5 overflow-hidden">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 bg-risoBlue text-paper rounded-sm">RISO DUOTONE</span>
+                                        <span class="font-mono text-[10px] text-ink/70">PRINT // 01</span>
+                                    </div>
+
+                                    <!-- 抽象地球與軌道 SVG -->
+                                    <div class="flex items-center justify-center py-2">
+                                        <svg viewBox="0 0 260 160" class="w-full max-w-[230px] h-auto" aria-label="地球轉呀轉孔版印刷幾何視覺">
+                                            <!-- 孔版錯位鈷藍圓 -->
+                                            <circle cx="136" cy="84" r="52" fill="#1D429B" fill-opacity="0.88"/>
+                                            <!-- 亮深橘主球體 -->
+                                            <circle cx="124" cy="78" r="52" fill="#FF4F17" style="mix-blend-mode: multiply;"/>
+                                            <!-- 經緯線與旋轉軌道 -->
+                                            <g class="pass-orbit" stroke="#181818" stroke-width="1.6" fill="none">
+                                                <ellipse cx="130" cy="80" rx="92" ry="26" transform="rotate(-14 130 80)"/>
+                                                <ellipse cx="130" cy="80" rx="52" ry="22"/>
+                                                <line x1="130" y1="26" x2="130" y2="134"/>
+                                            </g>
+                                            <!-- 軌道衛星點 -->
+                                            <circle cx="216" cy="60" r="6" fill="#F4F1EA" stroke="#181818" stroke-width="1.6"/>
+                                            <circle cx="46" cy="101" r="4" fill="#181818"/>
+                                        </svg>
+                                    </div>
+
+                                    <!-- 郵戳圓章 -->
+                                    <div class="pass-stamp absolute -bottom-2 -right-2 w-20 h-20 rounded-full border-[1.5px] border-dashed border-risoBlue bg-paper/90 flex flex-col items-center justify-center text-center rotate-[-8deg] shadow-xs">
+                                        <span class="font-mono text-[9px] font-bold text-risoBlue leading-tight">TAIPEI</span>
+                                        <span class="font-serif font-bold text-xs text-ink leading-tight">地球轉呀轉</span>
+                                        <span class="font-mono text-[8px] text-risoOrange font-bold">2026</span>
+                                    </div>
+                                </div>
+
+                                <!-- 識別證關鍵資訊格 (2x2 Grid) -->
+                                <div class="relative z-10 grid grid-cols-2 gap-3 font-mono text-xs">
+                                    <div class="p-3 bg-paper border-[1.5px] border-ink rounded-lg">
+                                        <p class="text-[10px] text-ink/60 uppercase mb-0.5">Indie Brand</p>
+                                        <p class="font-sans font-bold text-sm text-ink">地球轉呀轉</p>
+                                    </div>
+                                    <div class="p-3 bg-paper border-[1.5px] border-ink rounded-lg">
+                                        <p class="text-[10px] text-ink/60 uppercase mb-0.5">Role</p>
+                                        <p class="font-sans font-bold text-sm text-ink">設計與企劃</p>
+                                    </div>
+                                    <div class="p-3 bg-paper border-[1.5px] border-ink rounded-lg">
+                                        <p class="text-[10px] text-ink/60 uppercase mb-0.5">Language</p>
+                                        <p class="font-mono font-bold text-sm text-risoBlue">JLPT N2</p>
+                                    </div>
+                                    <div class="p-3 bg-paper border-[1.5px] border-ink rounded-lg">
+                                        <p class="text-[10px] text-ink/60 uppercase mb-0.5">Base</p>
+                                        <p class="font-sans font-bold text-sm text-risoOrange">台北 Taipei</p>
+                                    </div>
+                                </div>
+
+                                <!-- 底部工業風條碼列 -->
+                                <div class="relative z-10 mt-5 pt-4 border-t-[1.5px] border-dashed border-ink/40 flex items-center justify-between gap-4">
+                                    <div class="flex items-center gap-[2px] h-6" aria-hidden="true">
+                                        <span class="w-[2px] h-full bg-ink"></span>
+                                        <span class="w-[4px] h-full bg-ink"></span>
+                                        <span class="w-[1px] h-full bg-ink ml-0.5"></span>
+                                        <span class="w-[3px] h-full bg-ink"></span>
+                                        <span class="w-[2px] h-full bg-ink ml-1"></span>
+                                        <span class="w-[5px] h-full bg-ink"></span>
+                                        <span class="w-[1px] h-full bg-ink"></span>
+                                        <span class="w-[2px] h-full bg-ink ml-0.5"></span>
+                                        <span class="w-[3px] h-full bg-ink"></span>
+                                        <span class="w-[1px] h-full bg-ink ml-0.5"></span>
+                                        <span class="w-[4px] h-full bg-ink"></span>
+                                        <span class="w-[2px] h-full bg-ink"></span>
+                                    </div>
+                                    <span class="font-mono text-[10px] font-bold tracking-widest text-ink/70">VERIFIED // 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. 關於與核心能力 (About & Capabilities)                               -->
+        <!-- ===================================================================== -->
+        <section id="about" class="scroll-mt-20 py-16 md:py-24 border-b-[1.5px] border-ink bg-paperAlt/50">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                
+                <!-- 區塊標題 -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                    <div>
+                        <p class="font-mono text-xs font-bold tracking-widest text-risoOrange uppercase mb-2">
+                            SECTION 01 // CAPABILITIES
+                        </p>
+                        <h2 class="font-serif font-black text-3xl sm:text-4xl text-ink">關於與核心能力</h2>
+                    </div>
+                    <p class="font-mono text-xs text-ink/70 max-w-sm">
+                        結合傳播企劃的理性架構與視覺設計的感性實驗，讓每個專案都能被精準理解、被深刻記住。
+                    </p>
+                </div>
+
+                <!-- 三欄式能力卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                    
+                    <!-- 能力卡片 01 -->
+                    <article class="riso-box riso-box-hover bg-paper rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 bg-risoOrange text-paper border-[1.5px] border-ink rounded-md">01 / VISUAL</span>
+                                <svg class="w-6 h-6 text-ink" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif font-bold text-2xl text-ink">視覺統籌與設計</h3>
+                            <p class="text-sm text-ink/80 leading-relaxed">
+                                負責大型活動主視覺規劃、平面編排與數位插畫創作，建立一致且具辨識度的視覺語言與延伸規範。
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t-[1.5px] border-dashed border-ink/30">
+                            <p class="font-mono text-[10px] font-bold text-ink/60 uppercase mb-2.5">Tools &amp; Stack</p>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">Illustrator</span>
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">Photoshop</span>
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">InDesign</span>
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">Procreate</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 能力卡片 02 -->
+                    <article class="riso-box riso-box-hover bg-paper rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 bg-risoBlue text-paper border-[1.5px] border-ink rounded-md">02 / STRATEGY</span>
+                                <svg class="w-6 h-6 text-ink" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif font-bold text-2xl text-ink">概念發想與專案企劃</h3>
+                            <p class="text-sm text-ink/80 leading-relaxed">
+                                專精議題轉譯、服務設計提案與流程統籌，善於在多方需求中梳理結構，推動跨團隊高效溝通與如期落地。
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t-[1.5px] border-dashed border-ink/30">
+                            <p class="font-mono text-[10px] font-bold text-ink/60 uppercase mb-2.5">Workflow &amp; Method</p>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">Notion 專案管理</span>
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">服務設計</span>
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">跨組統籌</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 能力卡片 03 -->
+                    <article class="riso-box riso-box-hover bg-paper rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 bg-ink text-paper border-[1.5px] border-ink rounded-md">03 / NARRATIVE</span>
+                                <svg class="w-6 h-6 text-ink" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-serif font-bold text-2xl text-ink">敘事創作與影像觀察</h3>
+                            <p class="text-sm text-ink/80 leading-relaxed">
+                                經營獨立創作市集品牌與實體周邊，透過街頭攝影凝視日常細節，並具備結構化教學與跨語言知識轉譯能力。
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t-[1.5px] border-dashed border-ink/30">
+                            <p class="font-mono text-[10px] font-bold text-ink/60 uppercase mb-2.5">Languages</p>
+                            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">中文 Native</span>
+                                <span class="px-2.5 py-1 bg-risoBlue/10 text-risoBlue font-bold border border-risoBlue rounded-md">日文 JLPT N2</span>
+                                <span class="px-2.5 py-1 bg-paperAlt border border-ink rounded-md">英文 English</span>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4. 精選作品與企劃 (Selected Works) - 分類篩選 + 6 件作品 + Modal        -->
+        <!-- ===================================================================== -->
+        <section id="works" class="scroll-mt-20 py-16 md:py-24 border-b-[1.5px] border-ink">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+
+                <!-- 標題與篩選器列 -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <p class="font-mono text-xs font-bold tracking-widest text-risoOrange uppercase mb-2">
+                            SECTION 02 // SELECTED WORKS &amp; ARCHIVE
+                        </p>
+                        <h2 class="font-serif font-black text-3xl sm:text-4xl text-ink">精選作品與企劃</h2>
+                    </div>
+
+                    <!-- 分類篩選按鈕 -->
+                    <div id="filter-group" role="tablist" aria-label="作品分類篩選" class="flex flex-wrap gap-2.5">
+                        <button type="button" role="tab" aria-selected="true" data-filter="all" class="filter-btn px-4 py-2 rounded-lg font-mono text-xs sm:text-sm font-bold border-[1.5px] border-ink bg-ink text-paper shadow-[2px_2px_0_#FF4F17] transition-all min-h-[42px]">
+                            全部 (06)
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-filter="visual" class="filter-btn px-4 py-2 rounded-lg font-mono text-xs sm:text-sm font-bold border-[1.5px] border-ink bg-paper text-ink hover:bg-paperAlt transition-all min-h-[42px]">
+                            視覺統籌
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-filter="planning" class="filter-btn px-4 py-2 rounded-lg font-mono text-xs sm:text-sm font-bold border-[1.5px] border-ink bg-paper text-ink hover:bg-paperAlt transition-all min-h-[42px]">
+                            概念企劃
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-filter="visual-art" class="filter-btn px-4 py-2 rounded-lg font-mono text-xs sm:text-sm font-bold border-[1.5px] border-ink bg-paper text-ink hover:bg-paperAlt transition-all min-h-[42px]">
+                            影像創作
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 作品卡片網格 (由 JS 動態生成，支援後續直接替換實拍圖片路徑) -->
+                <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                    <!-- 動態渲染區 -->
+                </div>
+
+                <!-- 給創作者的圖片替換提示條 (小巧檔案風格) -->
+                <div class="mt-10 p-4 rounded-lg bg-paperAlt border-[1.5px] border-dashed border-ink/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 font-mono text-xs text-ink/75">
+                    <span>[ARCHIVE NOTE] 目前封面採孔版抽象幾何 SVG 預覽，程式碼中已預留 <code class="bg-paper px-1.5 py-0.5 border border-ink/30 rounded">imageUrl</code> 欄位，日後可隨時替換為實拍或作品圖。</span>
+                    <span class="shrink-0 font-bold text-risoBlue">CLICK CARD FOR DETAILS →</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5. 經歷與足跡 (Experience & Milestones) - 檔案條列式排版                -->
+        <!-- ===================================================================== -->
+        <section id="experience" class="scroll-mt-20 py-16 md:py-24 border-b-[1.5px] border-ink bg-paperAlt/50">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                
+                <div class="mb-12">
+                    <p class="font-mono text-xs font-bold tracking-widest text-risoBlue uppercase mb-2">
+                        SECTION 03 // EXPERIENCE &amp; MILESTONES
+                    </p>
+                    <h2 class="font-serif font-black text-3xl sm:text-4xl text-ink">經歷與足跡</h2>
+                </div>
+
+                <!-- 工業檔案條列清單 -->
+                <div class="riso-box bg-paper rounded-xl overflow-hidden divide-y-[1.5px] divide-ink">
+                    
+                    <!-- 經歷 01 -->
+                    <div class="p-5 sm:p-7 hover:bg-paperAlt/70 transition-colors grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+                        <div class="md:col-span-3 flex items-center gap-3">
+                            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-ink text-paper rounded-xs">EDU</span>
+                            <span class="font-mono text-xs font-bold text-ink/70">EDUCATION</span>
+                        </div>
+                        <div class="md:col-span-6">
+                            <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">國立政治大學 廣告學系傳播設計組</h3>
+                            <p class="text-sm text-ink/75 mt-1">結合傳播策略、設計思考與視覺表現，深耕跨領域整合創作。</p>
+                        </div>
+                        <div class="md:col-span-3 md:text-right font-mono text-xs font-bold text-risoBlue">
+                            TAIPEI, TW
+                        </div>
+                    </div>
+
+                    <!-- 經歷 02 -->
+                    <div class="p-5 sm:p-7 hover:bg-paperAlt/70 transition-colors grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+                        <div class="md:col-span-3 flex items-center gap-3">
+                            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-risoOrange text-paper rounded-xs">LEAD</span>
+                            <span class="font-mono text-xs font-bold text-ink/70">42ND &amp; 43RD</span>
+                        </div>
+                        <div class="md:col-span-6">
+                            <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">第 42 ＆ 43 屆政大金旋獎｜設計組組長</h3>
+                            <p class="text-sm text-ink/75 mt-1">統籌大型校園音樂賽事主視覺規劃、設計組跨組排程與整體宣傳視覺規範。</p>
+                        </div>
+                        <div class="md:col-span-3 md:text-right font-mono text-xs font-bold text-risoOrange">
+                            VISUAL DIRECTION
+                        </div>
+                    </div>
+
+                    <!-- 經歷 03 -->
+                    <div class="p-5 sm:p-7 hover:bg-paperAlt/70 transition-colors grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+                        <div class="md:col-span-3 flex items-center gap-3">
+                            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-risoOrange text-paper rounded-xs">BRAND</span>
+                            <span class="font-mono text-xs font-bold text-ink/70">INDIE MARKET</span>
+                        </div>
+                        <div class="md:col-span-6">
+                            <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">獨立創作攤位「地球轉呀轉」主理人</h3>
+                            <p class="text-sm text-ink/75 mt-1">從原創插畫、實體周邊開發到展位陳列設計一手包辦，參與 NiCE2 等獨立創作者市集。</p>
+                        </div>
+                        <div class="md:col-span-3 md:text-right font-mono text-xs font-bold text-risoOrange">
+                            FOUNDER &amp; ARTIST
+                        </div>
+                    </div>
+
+                    <!-- 經歷 04 -->
+                    <div class="p-5 sm:p-7 hover:bg-paperAlt/70 transition-colors grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+                        <div class="md:col-span-3 flex items-center gap-3">
+                            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-ink text-paper rounded-xs">TUTOR</span>
+                            <span class="font-mono text-xs font-bold text-ink/70">TEACHING</span>
+                        </div>
+                        <div class="md:col-span-6">
+                            <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">中英文／國數家教</h3>
+                            <p class="text-sm text-ink/75 mt-1">擅長客製化學習引導與結構化知識轉譯，能將複雜概念拆解為清晰易懂的步驟。</p>
+                        </div>
+                        <div class="md:col-span-3 md:text-right font-mono text-xs font-bold text-ink/70">
+                            COMMUNICATION
+                        </div>
+                    </div>
+
+                    <!-- 經歷 05 -->
+                    <div class="p-5 sm:p-7 hover:bg-paperAlt/70 transition-colors grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+                        <div class="md:col-span-3 flex items-center gap-3">
+                            <span class="font-mono text-xs font-bold px-2 py-0.5 bg-risoBlue text-paper rounded-xs">CERT</span>
+                            <span class="font-mono text-xs font-bold text-ink/70">LANGUAGE</span>
+                        </div>
+                        <div class="md:col-span-6">
+                            <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">日語檢定 JLPT N2 合格</h3>
+                            <p class="text-sm text-ink/75 mt-1">具備日文資訊閱讀、日常溝通與台日文化視覺資料研究能力。</p>
+                        </div>
+                        <div class="md:col-span-3 md:text-right font-mono text-xs font-bold text-risoBlue">
+                            JP // N2 CERTIFIED
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6. 聯絡區塊 (Contact Section)                                          -->
+        <!-- ===================================================================== -->
+        <section id="contact" class="scroll-mt-20 py-16 md:py-24">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="riso-box-orange bg-paper rounded-2xl p-7 sm:p-12 relative overflow-hidden">
+                    <!-- 角落裝飾網點 -->
+                    <div class="riso-halftone absolute top-0 right-0 w-48 h-48 opacity-[0.07] pointer-events-none"></div>
+
+                    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        <!-- 左側邀請文案 -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <span class="inline-block font-mono text-xs font-bold px-3 py-1 bg-risoOrange text-paper border-[1.5px] border-ink rounded-full">
+                                SECTION 04 // GET IN TOUCH
+                            </span>
+                            <h2 class="font-serif font-black text-3xl sm:text-4xl lg:text-5xl text-ink leading-tight">
+                                有趣的企劃或視覺合作，<br>歡迎隨時來信聊聊。
+                            </h2>
+                            <p class="text-sm sm:text-base text-ink/80 max-w-lg leading-relaxed">
+                                無論是活動主視覺統籌、平面設計、插畫周邊、服務設計提案或跨領域創作合作，都期待與你一起把想法落地實現。
+                            </p>
+                        </div>
+
+                        <!-- 右側聯絡方式卡片 -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <!-- Email 與一鍵複製 -->
+                            <div class="p-4 sm:p-5 bg-paperAlt border-[1.5px] border-ink rounded-xl space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono text-[11px] font-bold text-ink/60 uppercase">Direct Email</span>
+                                    <span class="font-mono text-[10px] text-risoBlue font-bold">CLICK TO COPY</span>
+                                </div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <!-- 可自行將下方信箱改為你的真實聯絡 Email -->
+                                    <span id="contact-email" class="font-mono text-sm font-bold text-ink break-all">
+                                        hello@yehchinghsien.com
+                                    </span>
+                                    <button id="copy-email-btn" type="button" class="riso-box riso-box-hover shrink-0 px-4 py-2 bg-risoOrange text-paper font-mono text-xs font-bold rounded-lg min-h-[40px]">
+                                        複製 Email
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 社群與作品集連結 (可替換 href 為你的真實網址) -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="riso-box riso-box-hover bg-paper p-4 rounded-xl flex items-center justify-between group">
+                                    <div>
+                                        <p class="font-mono text-[10px] text-ink/60 uppercase">Instagram</p>
+                                        <p class="font-bold text-sm text-ink group-hover:text-risoOrange transition-colors">@yeh.archive</p>
+                                    </div>
+                                    <span class="font-mono text-sm font-bold group-hover:translate-x-0.5 transition-transform">↗</span>
+                                </a>
+                                <a href="https://behance.net" target="_blank" rel="noopener noreferrer" class="riso-box riso-box-hover bg-paper p-4 rounded-xl flex items-center justify-between group">
+                                    <div>
+                                        <p class="font-mono text-[10px] text-ink/60 uppercase">Behance / 作品集</p>
+                                        <p class="font-bold text-sm text-ink group-hover:text-risoBlue transition-colors">Portfolio</p>
+                                    </div>
+                                    <span class="font-mono text-sm font-bold group-hover:translate-x-0.5 transition-transform">↗</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 頁尾 (Footer)                                                          -->
+    <!-- ===================================================================== -->
+    <footer class="border-t-[1.5px] border-ink bg-ink text-paper py-8">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
+            <p class="tracking-wider">© 2026 YEH CHING-HSIEN. ALL RIGHTS RESERVED.</p>
+            <div class="flex items-center gap-5 text-paper/75">
+                <span>TAIPEI, TAIWAN</span>
+                <a href="#" class="text-risoOrange hover:underline font-bold">TOP ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 作品詳情彈窗 (Project Detail Modal)                                    -->
+    <!-- ===================================================================== -->
+    <div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/65 backdrop-blur-xs">
+        <div class="modal-panel w-full max-w-2xl bg-paper border-[2px] border-ink shadow-[8px_8px_0_#FF4F17] rounded-xl overflow-hidden max-h-[90vh] flex flex-col">
+            
+            <!-- Modal 頂部檔案列 -->
+            <div class="px-5 py-3.5 bg-ink text-paper flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5 font-mono text-xs">
+                    <span id="modal-code" class="px-2 py-0.5 bg-risoOrange text-paper font-bold rounded-xs">01</span>
+                    <span id="modal-category" class="tracking-wider uppercase">分類</span>
+                    <span class="text-paper/50">//</span>
+                    <span id="modal-year">2026</span>
+                </div>
+                <button id="modal-close-btn" type="button" aria-label="關閉專案詳情" class="w-8 h-8 rounded-md bg-paper/15 hover:bg-risoOrange text-paper flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal 內容區 -->
+            <div class="overflow-y-auto p-6 sm:p-8 space-y-6">
+                <!-- 作品主視覺預覽 -->
+                <div id="modal-cover" class="w-full aspect-[16/10] rounded-lg overflow-hidden border-[1.5px] border-ink bg-paperAlt"></div>
+
+                <!-- 標題與定位 -->
+                <div>
+                    <h3 id="modal-title" class="font-serif font-black text-2xl sm:text-3xl text-ink leading-snug"></h3>
+                    <p id="modal-role" class="font-mono text-xs font-bold text-risoBlue mt-2"></p>
+                </div>
+
+                <!-- 專案背景 -->
+                <div class="space-y-2">
+                    <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-risoOrange">Project Background // 專案背景</h4>
+                    <p id="modal-background" class="text-sm sm:text-base text-ink/85 leading-relaxed"></p>
+                </div>
+
+                <!-- 執行亮點 -->
+                <div class="p-4 sm:p-5 bg-paperAlt border-[1.5px] border-ink rounded-lg space-y-2.5">
+                    <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-ink">Key Highlights // 角色與亮點</h4>
+                    <ul id="modal-highlights" class="space-y-1.5 text-sm text-ink/85 list-disc list-inside"></ul>
+                </div>
+            </div>
+
+            <!-- Modal 底部按鈕 -->
+            <div class="px-6 py-4 border-t-[1.5px] border-ink bg-paperAlt/60 flex items-center justify-between">
+                <span class="font-mono text-[11px] text-ink/60">PRESS ESC TO CLOSE</span>
+                <button id="modal-close-footer" type="button" class="px-5 py-2 bg-ink text-paper font-mono text-xs font-bold rounded-lg hover:bg-risoOrange transition-colors">
+                    關閉檔案
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 複製成功提示 Toast                                                     -->
+    <!-- ===================================================================== -->
+    <div id="toast-notification" role="status" aria-live="polite" class="toast-bar fixed bottom-6 right-5 sm:right-8 z-50 px-5 py-3.5 bg-ink text-paper border-[1.5px] border-ink shadow-[4px_4px_0_#FF4F17] rounded-lg flex items-center gap-3 font-mono text-xs font-bold">
+        <span class="w-2.5 h-2.5 rounded-full bg-risoOrange"></span>
+        <span id="toast-text">已複製 Email 到剪貼簿！</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JavaScript：作品資料、分類篩選、彈窗與複製功能                          -->
+    <!-- ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                // -----------------------------------------------------------------
+                // 1. 精選作品資料集
+                // 【替換圖片說明】若日後想換成實拍或作品圖，只需將圖片放同資料夾，
+                // 並將該作品的 imageUrl 改成例如 'images/work-01.jpg' 即可自動顯示！
+                // -----------------------------------------------------------------
+                const worksData = [
+                    {
+                        code: '01',
+                        title: '第 43 屆政大金旋獎｜主視覺與形象統籌',
+                        category: 'visual',
+                        categoryLabel: '視覺統籌',
+                        year: '2026',
+                        role: 'ROLE // 設計組組長・主視覺統籌與跨組排程',
+                        summary: '擔任設計組組長，統籌主視覺設計、跨組排程與整體宣傳視覺規範。',
+                        background: '政大金旋獎為台灣具代表性的大專院校原創音樂賽事。本屆以聲音共振與青春張力為核心，從零建構完整的視覺系統，涵蓋主視覺海報、社群貼文模板、現場舞台視覺與周邊商品規範。',
+                        highlights: [
+                            '領導設計組團隊，建立清晰的分工制度與跨組（行銷、公關、場務）交付排程。',
+                            '制定統一的字體、色彩與版面規範手冊，確保線上線下數十件宣傳物風格一致。',
+                            '平衡藝術實驗性與資訊易讀性，讓賽事時程與報名資訊一目了然。'
+                        ],
+                        imageUrl: '', // 若填入圖片網址或相對路徑，將自動取代下方 SVG
+                        svgCover: `
+                            <svg viewBox="0 0 600 375" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="600" height="375" fill="#181818"/>
+                                <g stroke="#F4F1EA" stroke-opacity="0.18" fill="none" stroke-width="1.5">
+                                    <circle cx="300" cy="188" r="46"/><circle cx="300" cy="188" r="82"/>
+                                    <circle cx="300" cy="188" r="118"/><circle cx="300" cy="188" r="154"/>
+                                </g>
+                                <circle cx="265" cy="188" r="82" fill="#1D429B" fill-opacity="0.9"/>
+                                <circle cx="335" cy="188" r="82" fill="#FF4F17" fill-opacity="0.92" style="mix-blend-mode: screen;"/>
+                                <circle cx="300" cy="188" r="18" fill="#F4F1EA"/>
+                                <text x="32" y="48" fill="#F4F1EA" font-family="Space Mono, monospace" font-size="13" font-weight="700" letter-spacing="2">43RD GOLDEN MELODY // NCCU</text>
+                                <text x="32" y="344" fill="#F4F1EA" font-family="Noto Serif TC, serif" font-weight="900" font-size="24" letter-spacing="4">政大金旋獎</text>
+                                <rect x="478" y="324" width="90" height="22" fill="#FF4F17"/>
+                                <text x="490" y="339" fill="#181818" font-family="Space Mono, monospace" font-size="11" font-weight="700">DIR. 2026</text>
+                            </svg>
+                        `
+                    },
+                    {
+                        code: '02',
+                        title: '地球轉呀轉｜NiCE2 獨立創作者市集',
+                        category: 'visual-art',
+                        categoryLabel: '影像創作',
+                        year: '2026',
+                        role: 'ROLE // 品牌主理人・原創插畫・展位陳列',
+                        summary: '獨立市集品牌，以高飽和亮深橘視覺打造展位陳列、原創插畫與實體周邊。',
+                        background: '「地球轉呀轉」為個人創立的獨立插畫與生活小物品牌。於 NiCE2 獨立創作者市集展出，以極具記憶點的高飽和亮深橘作為品牌識別主色，從平面圖像延伸至立體攤位陳列與印刷周邊。',
+                        highlights: [
+                            '以亮深橘搭配孔版印刷風格，在熱鬧的市集現場創造強烈的第一眼吸睛度。',
+                            '獨立完成原創插畫創作、貼紙/明信片/別針等實體印務發包與品質控管。',
+                            '透過立體陳列層次與互動小卡設計，拉近與現場觀展者的交流距離。'
+                        ],
+                        imageUrl: '',
+                        svgCover: `
+                            <svg viewBox="0 0 600 375" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="600" height="375" fill="#FF4F17"/>
+                                <circle cx="300" cy="188" r="105" fill="#F4F1EA" stroke="#181818" stroke-width="3"/>
+                                <ellipse cx="300" cy="188" rx="165" ry="44" fill="none" stroke="#181818" stroke-width="3" transform="rotate(-18 300 188)"/>
+                                <circle cx="436" cy="142" r="14" fill="#1D429B" stroke="#181818" stroke-width="2.5"/>
+                                <circle cx="164" cy="234" r="10" fill="#181818"/>
+                                <path d="M195 188 H405 M300 83 V293" stroke="#181818" stroke-width="2" stroke-dasharray="6 6"/>
+                                <rect x="30" y="28" width="124" height="28" fill="#181818"/>
+                                <text x="42" y="47" fill="#F4F1EA" font-family="Space Mono, monospace" font-size="13" font-weight="700">NiCE2 MARKET</text>
+                                <text x="30" y="344" fill="#181818" font-family="Noto Serif TC, serif" font-weight="900" font-size="26" letter-spacing="4">地球轉呀轉</text>
+                            </svg>
+                        `
+                    },
+                    {
+                        code: '03',
+                        title: 'Halo 不幸事件檢討報告',
+                        category: 'planning',
+                        categoryLabel: '概念企劃',
+                        year: '2026',
+                        role: 'ROLE // 概念發想・視覺設計・文本撰寫',
+                        summary: '結合黑白像素藝術、官方檢討公文格式與諷刺修辭，探討社群平台責任的概念作品。',
+                        background: '反思當代社群演算法與平台失序現象，刻意借用冰冷嚴謹的「政府／企業官方檢討公文」版面格式，搭配復古黑白像素藝術（Pixel Art）與克制的諷刺修辭，呈現荒謬與真實交錯的閱讀體驗。',
+                        highlights: [
+                            '將嚴肅的公共議題轉譯為具強烈風格的視覺文本，打破傳統倡議說教感。',
+                            '精準仿製公文編號、蓋章欄位與塗黑遮蔽條（Redaction），強化諷刺張力。',
+                            '透過黑白低解析度像素圖像，隱喻資訊在平台轉傳下的失真與冷漠。'
+                        ],
+                        imageUrl: '',
+                        svgCover: `
+                            <svg viewBox="0 0 600 375" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="600" height="375" fill="#F4F1EA"/>
+                                <rect x="28" y="24" width="544" height="327" fill="none" stroke="#181818" stroke-width="2.5"/>
+                                <line x1="28" y1="74" x2="572" y2="74" stroke="#181818" stroke-width="2"/>
+                                <text x="46" y="55" fill="#181818" font-family="Space Mono, monospace" font-size="14" font-weight="700">DOC // HALO-INCIDENT-REPORT-2026</text>
+                                <!-- 像素光環圖形 -->
+                                <g fill="#181818">
+                                    <rect x="260" y="108" width="80" height="16"/>
+                                    <rect x="236" y="124" width="24" height="16"/><rect x="340" y="124" width="24" height="16"/>
+                                    <rect x="260" y="140" width="80" height="16"/>
+                                    <rect x="284" y="182" width="32" height="32"/>
+                                    <rect x="252" y="214" width="96" height="16"/>
+                                </g>
+                                <!-- 機密遮蔽條與紅章 -->
+                                <rect x="48" y="266" width="220" height="18" fill="#181818"/>
+                                <rect x="48" y="296" width="140" height="18" fill="#181818"/>
+                                <rect x="410" y="260" width="136" height="44" fill="none" stroke="#FF4F17" stroke-width="3" transform="rotate(-6 478 282)"/>
+                                <text x="430" y="288" fill="#FF4F17" font-family="Noto Serif TC, serif" font-weight="900" font-size="18" transform="rotate(-6 478 282)">檢討結案</text>
+                            </svg>
+                        `
+                    },
+                    {
+                        code: '04',
+                        title: '被標示販賣的生命',
+                        category: 'visual-art',
+                        categoryLabel: '影像創作',
+                        year: '2026',
+                        role: 'ROLE // 攝影師・田野觀察・系列策展編輯',
+                        summary: '為期十週的街頭攝影計畫，穿梭花店、寵物店與市場，記錄附著於生命體上的價格標籤。',
+                        background: '歷時十週的紀實攝影專題。走訪台北巷弄的花店、水族寵物店與傳統市場，將鏡頭對準那些緊貼在植物、魚類與生命體旁的「價格標籤」，凝視日常消費文化中被習以為常的物化風景。',
+                        highlights: [
+                            '建立長達十週的規律拍攝與田野筆記，累積一致的構圖語言與視覺敘事。',
+                            '透過強烈的局部特寫，對比有機生命的脆弱與工業價目標籤的冰冷。',
+                            '以編輯刊物思維重新排序影像節奏，引導觀者自行思考生命與價值的界線。'
+                        ],
+                        imageUrl: '',
+                        svgCover: `
+                            <svg viewBox="0 0 600 375" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="600" height="375" fill="#EBE6DC"/>
+                                <!-- 相機觀景窗四角框 -->
+                                <g stroke="#181818" stroke-width="2.5" fill="none">
+                                    <path d="M40 76 V40 H76"/><path d="M524 40 H560 V76"/>
+                                    <path d="M40 299 V335 H76"/><path d="M524 335 H560 V299"/>
+                                    <line x1="288" y1="188" x2="312" y2="188"/><line x1="300" y1="176" x2="300" y2="200"/>
+                                </g>
+                                <!-- 有機植物剪影 -->
+                                <path d="M180 310 Q 210 170 300 95 Q 340 200 265 310 Z" fill="#1D429B" fill-opacity="0.88"/>
+                                <!-- 價目標籤貼紙 -->
+                                <g transform="rotate(8 380 200)">
+                                    <rect x="290" y="140" width="180" height="104" fill="#F4F1EA" stroke="#181818" stroke-width="2.5"/>
+                                    <circle cx="312" cy="192" r="7" fill="#EBE6DC" stroke="#181818" stroke-width="2"/>
+                                    <text x="336" y="176" fill="#FF4F17" font-family="Space Mono, monospace" font-size="12" font-weight="700">PRICE TAG</text>
+                                    <text x="336" y="214" fill="#181818" font-family="Space Mono, monospace" font-size="26" font-weight="700">NT$ 150</text>
+                                </g>
+                                <text x="56" y="318" fill="#181818" font-family="Space Mono, monospace" font-size="11" font-weight="700">10-WEEK PHOTO SERIES // TPE</text>
+                            </svg>
+                        `
+                    },
+                    {
+                        code: '05',
+                        title: 'Tiny Cook 為你煮',
+                        category: 'planning',
+                        categoryLabel: '概念企劃',
+                        year: '2026',
+                        role: 'ROLE // 服務設計・商業模式提案・視覺呈現',
+                        summary: '呼應 SDG 3，針對雙薪家庭與社區廚師設計的共煮服務設計與商業模式提案。',
+                        background: '呼應聯合國永續發展目標 SDG 3（良好健康與福祉），觀察現代雙薪家庭難以兼顧營養餐食與時間的痛點，媒合在地社區廚師與鄰里家庭，提出兼具人情味與永續性的共煮配餐服務模式。',
+                        highlights: [
+                            '完整繪製利害關係人地圖、使用者旅程（User Journey）與服務藍圖。',
+                            '設計雙邊媒合機制與食安信任規範，兼顧社區廚師彈性收入與家庭健康需求。',
+                            '以溫暖清新的模組化視覺呈現提案簡報與 App 介面概念，提升說服力。'
+                        ],
+                        imageUrl: '',
+                        svgCover: `
+                            <svg viewBox="0 0 600 375" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="600" height="375" fill="#1D429B"/>
+                                <!-- 幾何餐鍋與蒸氣意象 -->
+                                <path d="M180 210 H420 V260 C420 295 390 315 355 315 H245 C210 315 180 295 180 260 Z" fill="#F4F1EA" stroke="#181818" stroke-width="3"/>
+                                <rect x="160" y="192" width="280" height="22" rx="11" fill="#FF4F17" stroke="#181818" stroke-width="3"/>
+                                <circle cx="245" cy="134" r="24" fill="#FF4F17" fill-opacity="0.9"/>
+                                <circle cx="305" cy="112" r="30" fill="#F4F1EA" fill-opacity="0.9"/>
+                                <circle cx="360" cy="142" r="20" fill="#FF4F17" fill-opacity="0.85"/>
+                                <text x="34" y="48" fill="#F4F1EA" font-family="Space Mono, monospace" font-size="13" font-weight="700">SDG 3 // SERVICE DESIGN</text>
+                                <text x="34" y="346" fill="#F4F1EA" font-family="Noto Serif TC, serif" font-weight="900" font-size="24" letter-spacing="3">Tiny Cook 為你煮</text>
+                            </svg>
+                        `
+                    },
+                    {
+                        code: '06',
+                        title: '馬偕在淡水的宣教足跡',
+                        category: 'planning',
+                        categoryLabel: '概念企劃',
+                        year: '2026',
+                        role: 'ROLE // 互動企劃・敘事腳本・介面概念設計',
+                        summary: '結合 LBS 定位、RPG 敘事與 AR 歷史疊加的數位文化導覽企劃。',
+                        background: '以淡水歷史地景為舞台，將馬偕博士在淡水的醫療、教育與宣教史實，轉化為實境解謎與數位導覽體驗。旅人走訪古蹟時可透過手機觸發劇情與 AR 歷史影像疊加，讓歷史走入當下街景。',
+                        highlights: [
+                            '結合 LBS 地理定位與 RPG 任務分支，大幅提升文化導覽的參與感與沉浸度。',
+                            '設計 AR 歷史照片疊加功能，直覺對比百年前後的淡水建築與生活樣貌。',
+                            '梳理龐雜文史資料，轉譯為輕快流暢的對話腳本與清楚的導覽介面流程。'
+                        ],
+                        imageUrl: '',
+                        svgCover: `
+                            <svg viewBox="0 0 600 375" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="600" height="375" fill="#F4F1EA"/>
+                                <!-- 淡水河岸等高線風格線條 -->
+                                <g stroke="#1D429B" stroke-width="1.5" fill="none" stroke-opacity="0.45">
+                                    <path d="M0 280 Q 150 220 300 265 T 600 230"/>
+                                    <path d="M0 310 Q 170 250 320 295 T 600 260"/>
+                                    <path d="M0 340 Q 190 280 340 325 T 600 290"/>
+                                </g>
+                                <!-- 歷史拱門與 LBS 定位點 -->
+                                <path d="M220 265 V155 A80 80 0 0 1 380 155 V265 Z" fill="#1D429B" fill-opacity="0.15" stroke="#1D429B" stroke-width="2.5"/>
+                                <path d="M300 92 C275 92 256 111 256 136 C256 168 300 212 300 212 C300 212 344 168 344 136 C344 111 325 92 300 92 Z" fill="#FF4F17" stroke="#181818" stroke-width="2.5"/>
+                                <circle cx="300" cy="136" r="14" fill="#F4F1EA" stroke="#181818" stroke-width="2"/>
+                                <rect x="30" y="28" width="166" height="26" fill="#1D429B"/>
+                                <text x="42" y="45" fill="#F4F1EA" font-family="Space Mono, monospace" font-size="11" font-weight="700">LBS + RPG + AR GUIDE</text>
+                                <text x="30" y="346" fill="#181818" font-family="Noto Serif TC, serif" font-weight="900" font-size="22" letter-spacing="2">馬偕在淡水的宣教足跡</text>
+                            </svg>
+                        `
+                    }
+                ];
+
+                // -----------------------------------------------------------------
+                // 2. 渲染作品集卡片與篩選邏輯
+                // -----------------------------------------------------------------
+                const worksGrid = document.getElementById('works-grid');
+                const filterButtons = document.querySelectorAll('.filter-btn');
+
+                function getCoverMarkup(project) {
+                    if (project.imageUrl && project.imageUrl.trim() !== '') {
+                        return `<img src="${project.imageUrl}" alt="${project.title}" class="w-full h-full object-cover" onerror="this.style.display='none'">`;
+                    }
+                    return project.svgCover;
+                }
+
+                function renderWorks(filter = 'all') {
+                    worksGrid.innerHTML = '';
+                    const list = filter === 'all'
+                        ? worksData
+                        : worksData.filter(item => item.category === filter);
+
+                    list.forEach(project => {
+                        const card = document.createElement('article');
+                        card.className = 'riso-box riso-box-hover group bg-paper rounded-xl overflow-hidden cursor-pointer flex flex-col justify-between';
+                        card.setAttribute('tabindex', '0');
+                        card.setAttribute('role', 'button');
+                        card.setAttribute('aria-label', `開啟作品詳情：${project.title}`);
+
+                        card.innerHTML = `
+                            <div>
+                                <!-- 封面區 -->
+                                <div class="relative aspect-[16/10] overflow-hidden border-b-[1.5px] border-ink bg-paperAlt">
+                                    <div class="w-full h-full transition-transform duration-500 ease-out group-hover:scale-105">
+                                        ${getCoverMarkup(project)}
+                                    </div>
+                                    <!-- 編號與年份檔案標籤 -->
+                                    <div class="absolute top-3 left-3 flex items-center gap-1.5 font-mono text-[11px] font-bold">
+                                        <span class="px-2 py-0.5 bg-ink text-paper rounded-xs">${project.code}</span>
+                                        <span class="px-2 py-0.5 bg-paper text-ink border border-ink rounded-xs">${project.categoryLabel}</span>
+                                    </div>
+                                    <span class="absolute top-3 right-3 px-2 py-0.5 bg-paper/90 border border-ink font-mono text-[10px] font-bold rounded-xs">
+                                        ${project.year}
+                                    </span>
+                                </div>
+
+                                <!-- 內容區 -->
+                                <div class="p-5 space-y-2.5">
+                                    <h3 class="font-serif font-bold text-lg sm:text-xl text-ink group-hover:text-risoOrange transition-colors leading-snug">
+                                        ${project.title}
+                                    </h3>
+                                    <p class="text-sm text-ink/75 leading-relaxed line-clamp-3">
+                                        ${project.summary}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 卡片底部操作列 -->
+                            <div class="px-5 py-3.5 border-t-[1.5px] border-dashed border-ink/30 flex items-center justify-between font-mono text-xs font-bold">
+                                <span class="text-ink/60">VIEW DOSSIER</span>
+                                <span class="text-risoOrange group-hover:translate-x-1 transition-transform">OPEN →</span>
+                            </div>
+                        `;
+
+                        card.addEventListener('click', () => openModal(project));
+                        card.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                openModal(project);
+                            }
+                        });
+
+                        worksGrid.appendChild(card);
+                    });
+                }
+
+                filterButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const selected = btn.getAttribute('data-filter');
+
+                        filterButtons.forEach(b => {
+                            b.setAttribute('aria-selected', 'false');
+                            b.className = 'filter-btn px-4 py-2 rounded-lg font-mono text-xs sm:text-sm font-bold border-[1.5px] border-ink bg-paper text-ink hover:bg-paperAlt transition-all min-h-[42px]';
+                        });
+
+                        btn.setAttribute('aria-selected', 'true');
+                        btn.className = 'filter-btn px-4 py-2 rounded-lg font-mono text-xs sm:text-sm font-bold border-[1.5px] border-ink bg-ink text-paper shadow-[2px_2px_0_#FF4F17] transition-all min-h-[42px]';
+
+                        renderWorks(selected);
+                    });
+                });
+
+                renderWorks('all');
+
+                // -----------------------------------------------------------------
+                // 3. 專案詳情彈窗 (Modal) 控制
+                // -----------------------------------------------------------------
+                const modal = document.getElementById('project-modal');
+                const modalCloseBtn = document.getElementById('modal-close-btn');
+                const modalCloseFooter = document.getElementById('modal-close-footer');
+
+                function openModal(project) {
+                    document.getElementById('modal-code').textContent = project.code;
+                    document.getElementById('modal-category').textContent = project.categoryLabel;
+                    document.getElementById('modal-year').textContent = project.year;
+                    document.getElementById('modal-cover').innerHTML = getCoverMarkup(project);
+                    document.getElementById('modal-title').textContent = project.title;
+                    document.getElementById('modal-role').textContent = project.role;
+                    document.getElementById('modal-background').textContent = project.background;
+
+                    const highlightsList = document.getElementById('modal-highlights');
+                    highlightsList.innerHTML = '';
+                    project.highlights.forEach(point => {
+                        const li = document.createElement('li');
+                        li.textContent = point;
+                        highlightsList.appendChild(li);
+                    });
+
+                    modal.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                    modalCloseBtn.focus();
+                }
+
+                function closeModal() {
+                    modal.classList.remove('open');
+                    document.body.style.overflow = '';
+                }
+
+                modalCloseBtn.addEventListener('click', closeModal);
+                modalCloseFooter.addEventListener('click', closeModal);
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+
+                // -----------------------------------------------------------------
+                // 4. 手機版選單控制
+                // -----------------------------------------------------------------
+                const mobileBtn = document.getElementById('mobile-menu-btn');
+                const mobileDrawer = document.getElementById('mobile-drawer');
+                const iconOpen = document.getElementById('icon-open');
+                const iconClose = document.getElementById('icon-close');
+                const mobileLinks = document.querySelectorAll('.mobile-link');
+
+                function toggleMenu(forceClose = false) {
+                    const shouldOpen = forceClose ? false : mobileDrawer.classList.contains('hidden');
+                    mobileDrawer.classList.toggle('hidden', !shouldOpen);
+                    iconOpen.classList.toggle('hidden', shouldOpen);
+                    iconClose.classList.toggle('hidden', !shouldOpen);
+                    mobileBtn.setAttribute('aria-expanded', String(shouldOpen));
+                }
+
+                mobileBtn.addEventListener('click', () => toggleMenu());
+                mobileLinks.forEach(link => link.addEventListener('click', () => toggleMenu(true)));
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeModal();
+                        toggleMenu(true);
+                    }
+                });
+
+                // -----------------------------------------------------------------
+                // 5. 一鍵複製 Email 與 Toast 提示 (相容 iFrame 的 execCommand)
+                // -----------------------------------------------------------------
+                const copyBtn = document.getElementById('copy-email-btn');
+                const emailText = document.getElementById('contact-email').textContent.trim();
+                const toastEl = document.getElementById('toast-notification');
+                let toastTimer = null;
+
+                function showToast(message) {
+                    document.getElementById('toast-text').textContent = message;
+                    toastEl.classList.add('show');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => {
+                        toastEl.classList.remove('show');
+                    }, 2400);
+                }
+
+                copyBtn.addEventListener('click', () => {
+                    const tempArea = document.createElement('textarea');
+                    tempArea.value = emailText;
+                    tempArea.style.position = 'fixed';
+                    tempArea.style.opacity = '0';
+                    document.body.appendChild(tempArea);
+                    tempArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempArea);
+                    showToast(`已複製 ${emailText} 到剪貼簿！`);
+                });
+
+            } catch (error) {
+                console.error('頁面初始化發生錯誤：', error);
+            }
+        });
+    </script>
+</body>
+</html>
